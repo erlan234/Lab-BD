@@ -1,10 +1,9 @@
 module.exports = {
-  HOST: "localhost",
-  USER: "trade-app",
-  PASSWORD: "123",
-  DB: "trade-app",
+  HOST: process.env.DB_HOST || "localhost",
+  USER: process.env.DB_USER || "trade-app",
+  PASSWORD: process.env.DB_PASSWORD || "123456", // пароль как в docker-compose
+  DB: process.env.DB_NAME || "trade-app-db",
   dialect: "postgres",
-  port: 5432,
   pool: {
     max: 5,
     min: 0,
