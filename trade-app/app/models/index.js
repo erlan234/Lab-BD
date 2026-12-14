@@ -53,3 +53,8 @@ db.sale.hasMany(db.goodsInSale, { foreignKey: 'saleId' });
 db.goodsInSale.belongsTo(db.sale, { foreignKey: 'saleId' });
 
 module.exports = db;
+
+
+
+require('./references.model.js')(db);
+db.pricelist = require("./pricelist.model.js")(sequelize, Sequelize);

@@ -14,7 +14,7 @@ app.use(express.urlencoded({ extended: true }));
 // Подключение к базе данных
 const db = require("./app/models");
 
-db.sequelize.sync()
+db.sequelize.sync({ force: true })
   .then(() => {
     console.log("=== УСПЕХ: Synced db. ===");
   })
@@ -22,7 +22,7 @@ db.sequelize.sync()
     console.log("=== ОШИБКА ПОДКЛЮЧЕНИЯ К БД ===");
     console.log("Имя ошибки:", err.name);
     console.log("Код ошибки:", err.parent ? err.parent.code : 'нет кода');
-    console.log("Сообщение:", JSON.stringify(err.message)); // JSON.stringify помогает обойти кракозябры
+    console.log("Сообщение:", JSON.stringify(err.message));
     console.log("===============================");
   });
 
@@ -31,8 +31,16 @@ app.get("/", (req, res) => {
   res.json({ message: "Welcome to trade-app application." });
 });
 
+// Подключение маршрутов
+require("./app/routes/goodsgroup.routes.js")(app);
+
 // Запуск сервера
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => {
+
+// ВАЖНО: '0.0.0.0' добавлен, чтобы Docker пробрасывал порт наружу
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server is running on port ${PORT}.`);
 });
+
+
+
