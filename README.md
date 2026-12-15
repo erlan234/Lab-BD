@@ -84,4 +84,8 @@ GitHub: https://github.com/erlan234
 - [Sequelize](https://sequelize.org/)
 - [Swagger UI Express](https://www.npmjs.com/package/swagger-ui-express)
 - [swagger-jsdoc](https://www.npmjs.com/package/swagger-jsdoc)
+<<<<<<< HEAD
 - [PostgreSQL](https://www.postgresql.org/)
+=======
+- [PostgreSQL](https://www.postgresql.org/)
+>>>>>>> 5c395b40a51a7d8429d7b47e607806b1dda08987
