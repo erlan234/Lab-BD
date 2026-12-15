@@ -1,9 +1,11 @@
 const express = require("express");
-const bodyParser = require("body-parser");
 const cors = require("cors");
+const swaggerUi = require('swagger-ui-express');
+const swaggerJsDoc = require('swagger-jsdoc');
+
 const app = express();
 
-var corsOptions = {
+const corsOptions = {
   origin: "http://localhost:8081"
 };
 
@@ -11,36 +13,42 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Подключение к базе данных
 const db = require("./app/models");
 
-db.sequelize.sync({ force: true })
+db.sequelize.sync()
   .then(() => {
-    console.log("=== УСПЕХ: Synced db. ===");
+    console.log("Synced db.");
   })
   .catch((err) => {
-    console.log("=== ОШИБКА ПОДКЛЮЧЕНИЯ К БД ===");
-    console.log("Имя ошибки:", err.name);
-    console.log("Код ошибки:", err.parent ? err.parent.code : 'нет кода');
-    console.log("Сообщение:", JSON.stringify(err.message));
-    console.log("===============================");
+    console.log("Failed to sync db: " + err.message);
   });
 
-// Простой маршрут
-app.get("/", (req, res) => {
-  res.json({ message: "Welcome to trade-app application." });
-});
-
-// Подключение маршрутов
-require("./app/routes/goodsgroup.routes.js")(app);
-
-// Запуск сервера
 const PORT = process.env.PORT || 8080;
 
-// ВАЖНО: '0.0.0.0' добавлен, чтобы Docker пробрасывал порт наружу
-app.listen(PORT, '0.0.0.0', () => {
+// Swagger setup
+const swaggerOptions = {
+  swaggerDefinition: {
+    openapi: '3.0.0',
+    info: {
+      title: 'Trade-APP API',
+      version: '1.0.0',
+      description: 'API documentation',
+    },
+    servers: [
+      {
+        url: `http://localhost:${PORT}`,
+      },
+    ],
+  },
+  apis: ['./app/routes/*.routes.js'],
+};
+
+const swaggerDocs = swaggerJsDoc(swaggerOptions);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+
+require("./app/routes/goodsgroup.routes.js")(app);
+require("./app/routes/goods.routes.js")(app);
+
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server is running on port ${PORT}.`);
 });
-
-
-
